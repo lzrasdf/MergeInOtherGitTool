@@ -1,7 +1,7 @@
 {
   "repo_a": "/Users/wepie/metabot-workspace/FirstWar/FirstWarGameX",
   "repo_b": "/Users/wepie/metabot-workspace/FirstWar/TowerDefence",
-  "base_commit": "d293c1a063be36270cd4faada515a55d47d46e0b",
-  "target_commit": "b8ead8b7947fea79d4b99da8f2445e2ba9b1e6fc",
-  "patch": "/Users/wepie/metabot-workspace/MergeInOtherGitTool/out/bullet_v2-0.patch"
+  "base_commit": "8efbc8b67de2f6fc0e0be312c9475f859422e541",
+  "target_commit": "20dba86f8b42bf96adf63cde0ec19346e83815ba",
+  "patch": "/Users/wepie/metabot-workspace/MergeInOtherGitTool/out/bullet_v2-1.patch"
 }

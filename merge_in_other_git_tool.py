@@ -135,7 +135,11 @@ def summarize_apply_failure(log_text: str) -> list[str]:
 
     reject_hunk_count = log_text.count("Rejected hunk")
     if reject_hunk_count > 0:
-        reasons.append(f"生成了 {reject_hunk_count} 个 rejected hunk（已落地到 .rej，需要人工合并）。")
+        reasons.append(
+            f"有 {reject_hunk_count} 个文本类 hunk 被拒绝（Git 一般会在对应源文件旁写入 *.rej，便于人工合并）。"
+            "注意：以「GIT binary patch」形式记录的变更（常见如 .xlsx）在基线不一致时通常不会生成 .rej，"
+            "只会报哈希不匹配；此时应调整 base_commit 或手动替换该二进制文件，不要依赖 .xlsx.rej。"
+        )
 
     if not reasons:
         reasons.append("git apply 返回非 0，但未匹配到常见模式，请查看上方完整 git 输出。")
@@ -160,7 +164,10 @@ def apply_patch(repo_b: Path, patch_path: Path, logger: Logger) -> None:
     if precheck.returncode == 0:
         logger.print("[完成] 预检查通过，开始应用补丁...")
     else:
-        logger.print("[警告] 预检查未通过，仍会执行 --reject 以保留 .rej 供人工合并。")
+        logger.print(
+            "[警告] 预检查未通过，仍会执行 --reject；"
+            "仅对能以文本 hunk 拒绝的补丁会在工作区留下 *.rej，二进制补丁失败通常不会有 .rej。"
+        )
 
     apply_cmd = ["git", "-C", str(repo_b), "apply", "--reject", str(patch_path)]
     logger.verbose(f"[命令] {' '.join(shlex.quote(x) for x in apply_cmd)}")
@@ -173,7 +180,7 @@ def apply_patch(repo_b: Path, patch_path: Path, logger: Logger) -> None:
         reason_text = "\n".join(f"- {r}" for r in reasons)
         raise ToolError("补丁应用失败，当前明确原因如下：\n" + reason_text)
 
-    logger.print("[完成] 已执行补丁应用。若有冲突，请在 B 仓库查看 *.rej 文件。")
+    logger.print("[完成] 补丁已应用到 B 仓库。")
 
 
 def load_json_config(config_path: Path) -> Dict[str, Any]:

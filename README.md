@@ -13,7 +13,8 @@
 
 - 流程清晰：先生成，再应用。
 - 支持二进制差异（如 `.bytes`、`.xlsx`）。
-- 使用 `--reject`，失败的 hunk 会落到 `.rej` 文件，便于人工合并。
+- 使用 `--reject`，**文本类**失败 hunk 通常会落到对应路径旁的 `.rej` 文件，便于人工合并。
+- **Excel（`.xlsx`）等**在补丁里多为 `GIT binary patch`：当 B 仓库基线与补丁期望的 blob 不一致时，Git 只报「内容哈希不匹配」，**一般不会生成 `.xlsx.rej`**；需对齐 `base_commit` 或手动替换文件。若日志里出现 “Rejected hunk”，多半来自**同补丁里其他文本文件**，不代表每个失败路径都有 `.rej`。
 - 内置常见错误防护：
   - 仓库路径不是 git 仓库
   - 提交号不存在
@@ -123,5 +124,5 @@ python3 merge_in_other_git_tool.py generate \
 - 文件内容哈希不匹配数量（常见于二进制文件）
 - 目标文件不存在数量
 - `patch does not apply` 数量
-- `Rejected hunk` 数量
+- `Rejected hunk` 数量（仅表示文本 hunk 被拒绝；与是否对每个失败文件都产生 `.rej` 不是一回事，二进制失败常无 `.rej`）
 - 结论建议（通常是基线差异过大，建议缩小范围并调整 base）
